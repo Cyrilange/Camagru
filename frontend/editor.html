@@ -5,67 +5,93 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/style/settings.css">
     <link rel="stylesheet" href="/style/editor.css">
-    <title>Editor</title>
+    <title data-text="Studio · Camagru">Studio · Camagru</title>
 </head>
 <body>
-
-    <header class="container-header">
-        <h1>Camagru</h1>
-        <button id="wall" onclick="window.location.href='/wall.html'">Wall</button>
-        <button id="logout" onclick="logout()">Log out</button>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation" data-label="Main navigation">
+            <a class="wordmark" href="/">Camagru<span>.</span></a>
+            <div class="nav-links main-links">
+                <a href="/wall.html" data-text="Gallery">Gallery</a>
+                <a href="/editor.html" class="current" aria-current="page" data-text="Studio">Studio</a>
+            </div>
+            <div class="nav-links account-links">
+                <a href="/profile.html" data-text="Profile">Profile</a>
+                <button class="quiet" type="button" onclick="logout()" data-text="Log out">Log out</button>
+            </div>
+            <label class="language-control">
+                <span class="visually-hidden" data-text="Language">Language</span>
+                <select id="language-picker">
+                    <option value="fr" lang="fr">Français</option>
+                    <option value="en" lang="en">English</option>
+                    <option value="es" lang="es">Español</option>
+                </select>
+            </label>
+        </nav>
     </header>
 
-    <section class="editor-layout">
+    <main class="studio-layout">
+        <div class="page-heading"><h1 data-text="Photo studio">Photo studio</h1></div>
+        <div class="studio-workspace">
+            <section class="panel stage-panel" aria-label="Photo preview" data-label="Photo preview">
+                <div class="stage">
+                    <div class="preview-wrapper">
+                        <video id="video-webcam" autoplay muted playsinline hidden></video>
+                        <img id="preview-image" alt="Photo preview" data-alt="Photo preview" hidden>
+                        <div id="overlay-preview" aria-hidden="true"></div>
+                    </div>
+                    <p id="stage-empty" data-text="Use your camera or choose a photo to start.">Use your camera or choose a photo to start.</p>
+                </div>
+                <div class="source-actions">
+                    <button id="use-camera" type="button" data-text="Use camera">Use camera</button>
+                    <input type="file" id="upload-image" class="visually-hidden" accept="image/jpeg,image/png,image/webp">
+                    <label class="file-button" for="upload-image" data-text="Upload photo">Upload photo</label>
+                    <span id="source-name"></span>
+                </div>
+            </section>
 
-        <main class="left preview-camera">
-            <h2>Webcam</h2>
-            <div class="preview-wrapper">
-                <video id="video-webcam" autoplay></video>
-                <img id="preview-image" style="display:none;">
-                <img id="overlay-preview" style="display:none;">
-            </div>
-            <input type="file" id="upload-image" accept="image/*">
-		<input type="range" id="size" min="100" max="800" value="300" step="10">
-		<span id="size-value">300</span>
-		<div id="filters-list">
-    <button class="filter-btn" data-filter="none">Normal</button>
-    <button class="filter-btn" data-filter="grayscale(100%)">W&B</button>
-    <button class="filter-btn" data-filter="sepia(100%)">Sépia</button>
-    <button class="filter-btn" data-filter="contrast(150%) brightness(110%)">brightness</button>
-    <button class="filter-btn" data-filter="hue-rotate(90deg)">Green</button>
-    <button class="filter-btn" data-filter="invert(100%)">Invert</button>
-</div>
-		<button id="capture" disabled>Capture</button>
-        </main>
-
-        <aside class="right">
-            <div class="section-block">
-                <h2 class="over ">Overlays</h2>
+            <section class="panel studio-controls" aria-label="Editing controls" data-label="Editing controls">
+                <div class="control-heading">
+                    <h2 data-text="Layers">Layers</h2>
+                    <button id="clear-overlays" class="quiet" type="button" disabled data-text="Clear">Clear</button>
+                </div>
+                <p id="layer-summary" class="muted" data-text="Pick layers to stack from back to front.">Pick layers to stack from back to front.</p>
                 <div id="overlays-list"></div>
-            </div>
 
-            <div class="section-block">
-                <h2>Gallery</h2>
-                <section id="previous-photos"></section>
-                <div id="pagination">
-                    <button id="prevPage">←</button>
+                <h2 data-text="Filters">Filters</h2>
+                <div id="filters-list">
+                    <button type="button" class="filter-btn" data-filter="none" aria-pressed="true" data-text="Original">Original</button>
+                    <button type="button" class="filter-btn" data-filter="grayscale(100%)" aria-pressed="false" data-text="Mono">Mono</button>
+                    <button type="button" class="filter-btn" data-filter="sepia(100%)" aria-pressed="false" data-text="Sepia">Sepia</button>
+                    <button type="button" class="filter-btn" data-filter="contrast(150%) brightness(110%)" aria-pressed="false" data-text="Bright">Bright</button>
+                    <button type="button" class="filter-btn" data-filter="hue-rotate(90deg)" aria-pressed="false" data-text="Tint">Tint</button>
+                    <button type="button" class="filter-btn" data-filter="invert(100%)" aria-pressed="false" data-text="Invert">Invert</button>
+                </div>
+
+                <div class="publish">
+                    <button id="capture" class="primary" type="button" aria-describedby="publish-hint" disabled data-text="Publish photo">Publish photo</button>
+                    <p id="publish-hint" class="muted"></p>
+                    <p id="editor-status" role="status"></p>
+                </div>
+            </section>
+        </div>
+
+        <aside class="panel recent-photos" aria-labelledby="recent-heading">
+            <div class="control-heading">
+                <h2 id="recent-heading" data-text="Your photos">Your photos</h2>
+                <div class="pagination" aria-label="Your photo pages" data-label="Your photo pages">
+                    <button type="button" id="prevPage" aria-label="Previous page" data-label="Previous page" disabled>←</button>
                     <span id="pageInfo"></span>
-                    <button id="nextPage">→</button>
+                    <button type="button" id="nextPage" aria-label="Next page" data-label="Next page" disabled>→</button>
                 </div>
             </div>
+            <div id="previous-photos"></div>
         </aside>
+    </main>
 
-    </section>
-
-    <footer>
-        <ul>
-            <li>Made by @csalamit</li>
-            <li>project from the outer core of 42</li>
-            <li>2026</li>
-        </ul>
-    </footer>
-
-    <script src="script/editer.js"></script>
-
+    <footer>Camagru · 42 Málaga</footer>
+    <script src="/script/language.js"></script>
+    <script src="/script/request.js"></script>
+    <script src="/script/editor.js"></script>
 </body>
 </html>

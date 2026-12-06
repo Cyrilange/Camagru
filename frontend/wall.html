@@ -1,53 +1,74 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wall camagru</title>
-   <link rel="stylesheet" href="/style/settings.css">
+    <title data-text="Gallery · Camagru">Gallery · Camagru</title>
+    <link rel="stylesheet" href="/style/settings.css">
     <link rel="stylesheet" href="/style/wall.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation" data-label="Main navigation">
+            <a class="wordmark" href="/">Camagru<span>.</span></a>
+            <div class="nav-links main-links">
+                <a class="current" href="/wall.html" aria-current="page" data-text="Gallery">Gallery</a>
+                <a href="/editor.html" data-text="Studio">Studio</a>
+            </div>
+            <div class="nav-links account-links">
+                <a id="profile-link" href="/profile.html" hidden data-text="Profile">Profile</a>
+                <a id="login-btn" href="/login.html" data-text="Log in">Log in</a>
+                <button id="logout" class="quiet" type="button" hidden data-text="Log out">Log out</button>
+            </div>
+            <label class="language-control">
+                <span class="visually-hidden" data-text="Language">Language</span>
+                <select id="language-picker">
+                    <option value="fr" lang="fr">Français</option>
+                    <option value="en" lang="en">English</option>
+                    <option value="es" lang="es">Español</option>
+                </select>
+            </label>
+        </nav>
+    </header>
 
-<header>
-    <div class="container-header">
-        <h1>Camagru</h1>
-        <p id="username"></p>
-        <div>
-        <button onclick="window.location.href='/profil.html'">Profil</button>
-        <button onclick="window.location.href='/editor.html'">Editor</button>
-        <button id="login-btn" onclick="window.location.href='/login.html'">Login</button>
-        <button id="logout">Logout</button>
+    <main class="gallery">
+        <div class="page-heading gallery-heading">
+            <h1 data-text="Gallery">Gallery</h1>
+            <div class="gallery-tools">
+                <p id="gallery-count" class="muted"></p>
+                <nav class="pagination gallery-pagination" aria-label="Pagination above photos" data-label="Pagination above photos">
+                    <button type="button" class="page-previous" disabled aria-label="Previous page" data-label="Previous page">
+                        <span class="page-button-text" data-text="‹ Previous">‹ Previous</span>
+                        <span class="page-button-arrow" aria-hidden="true">‹</span>
+                    </button>
+                    <span class="page-label" aria-live="polite">Page 1 of 1</span>
+                    <button type="button" class="page-next" disabled aria-label="Next page" data-label="Next page">
+                        <span class="page-button-text" data-text="Next ›">Next ›</span>
+                        <span class="page-button-arrow" aria-hidden="true">›</span>
+                    </button>
+                </nav>
+            </div>
         </div>
-    </div>
-</header>
+        <div class="feed" aria-label="Published photos" data-label="Published photos"></div>
+        <div class="gallery-footer">
+            <p id="gallery-status" role="status" data-text="Loading photos…">Loading photos…</p>
+            <nav class="pagination gallery-pagination" aria-label="Pagination below photos" data-label="Pagination below photos">
+                <button type="button" class="page-previous" disabled aria-label="Previous page" data-label="Previous page">
+                        <span class="page-button-text" data-text="‹ Previous">‹ Previous</span>
+                        <span class="page-button-arrow" aria-hidden="true">‹</span>
+                    </button>
+                <span class="page-label" aria-live="polite">Page 1 of 1</span>
+                <button type="button" class="page-next" disabled aria-label="Next page" data-label="Next page">
+                        <span class="page-button-text" data-text="Next ›">Next ›</span>
+                        <span class="page-button-arrow" aria-hidden="true">›</span>
+                    </button>
+            </nav>
+        </div>
+    </main>
+    <footer>Camagru · 42 Málaga</footer>
 
-<section class="wall">
-    <section class="layout">
-       
-        <main class="feed"></main>
-
-   
-  
-    </section>
-    <div class="pagination">
-            <button id="prevPage">←</button>
-<span id="pageInfo"></span>
-<button id="nextPage">→</button>
-</div>
-        
-</section>
-
-<footer>
-    <ul>
-        <li>Made by @csalamit</li>
-        <li>project from the outer core of 42</li>
-        <li>2026</li>
-    </ul>
-</footer>
-
-<script src="/script/wall.js"></script>
-
+    <script src="/script/language.js"></script>
+    <script src="/script/request.js"></script>
+    <script src="/script/wall.js"></script>
 </body>
 </html>

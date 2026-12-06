@@ -3,23 +3,41 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="style/login.css">
-	<title>Register</title>
+	<link rel="stylesheet" href="/style/settings.css">
+    <link rel="stylesheet" href="style/login.css">
+	<title data-text="Register">Register</title>
 </head>
 <body>
+    <header><a class="wordmark" href="/">Camagru<span>.</span></a><label class="language-control">
+                <span class="visually-hidden" data-text="Language">Language</span>
+                <select id="language-picker">
+                    <option value="fr" lang="fr">Français</option>
+                    <option value="en" lang="en">English</option>
+                    <option value="es" lang="es">Español</option>
+                </select>
+            </label>
+        <button id="account-logout" type="button" class="quiet" data-text="Log out" hidden>Log out</button>
+    </header>
+    <main>
 	<div id="return">
-  <a href="/login.html">ici</a>
+  <a href="/login.html" data-text="Back to login">Back to login</a>
 </div>
 	<form id="register-form">
-		<input type="text" name="username" placeholder="username" required>
-		<input type="email" name="email" placeholder="email" required>
-		<input type="password" name="password" placeholder="password" required>
+        <h1 data-text="Create an account">Create an account</h1>
+		<input type="text" name="username" aria-label="Username" data-label="Username" pattern="[a-zA-Z0-9_]{3,20}" maxlength="20" placeholder="Username" data-placeholder="Username" required>
+		<input type="email" name="email" aria-label="Email" data-label="Email" maxlength="255" placeholder="email" data-placeholder="Email" required>
+		<input type="password" name="password" aria-label="Password" data-label="Password" pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,30}" minlength="8" maxlength="30" autocomplete="new-password" placeholder="password" data-placeholder="Password" required>
+		<p data-text="Password must have 8–30 chars, 1 uppercase, 1 number and 1 special character">Password must have 8–30 chars, 1 uppercase, 1 number and 1 special character</p>
 	  
-		<button type="submit">Register</button>
+		<button type="submit" data-text="Register">Register</button>
 		<div id="error-message" style="color: red; font-weight: bold; margin: 10px 0; min-height: 20px;"></div>
 		<div id="good-message" style="color: green; font-weight: bold; margin: 10px 0; min-height: 20px;"></div>
 	  </form>
 
-	  <script src="script/register.js"></script>
+	  </main>
+    <footer><p>Camagru · 42 Málaga</p></footer>
+    <script src="/script/language.js"></script>
+    <script src="/script/request.js"></script>
+    <script src="script/register.js"></script>
 </body>
 </html>

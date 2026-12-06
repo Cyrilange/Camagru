@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/style/settings.css">
+    <title data-text="Settings">Settings</title>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation" data-label="Main navigation">
+            <a class="wordmark" href="/">Camagru<span>.</span></a>
+            <div class="nav-links main-links">
+                <a href="/wall.html" data-text="Gallery">Gallery</a>
+                <a href="/editor.html" data-text="Studio">Studio</a>
+            </div>
+            <div class="nav-links account-links">
+                <a href="/profile.html" class="current" aria-current="page" data-text="Profile">Profile</a>
+                <button class="quiet" type="button" onclick="logout()" data-text="Log out">Log out</button>
+            </div>
+            <label class="language-control">
+                <span class="visually-hidden" data-text="Language">Language</span>
+                <select id="language-picker">
+                    <option value="fr" lang="fr">Français</option>
+                    <option value="en" lang="en">English</option>
+                    <option value="es" lang="es">Español</option>
+                </select>
+            </label>
+        </nav>
+    </header>
+
+    <main class="settings-layout">
+        <div class="page-heading"><h1 data-text="Profile">Profile</h1></div>
+        <form id="profile-form">
+            <div class="settings-block">
+                <label for="username" data-text="Username">Username</label>
+                <input type="text" id="username" pattern="[a-zA-Z0-9_]{3,20}" maxlength="20" placeholder="New username" data-placeholder="New username">
+            </div>
+
+            <div class="settings-block">
+                <label for="email" data-text="Email">Email</label>
+                <input type="email" id="email" maxlength="255" placeholder="New email" data-placeholder="New email">
+            </div>
+
+            <div class="settings-block">
+                <label for="password" data-text="Password">Password</label>
+                <input type="password" id="password" pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{8,30}" maxlength="30" autocomplete="new-password" placeholder="New password" data-placeholder="New password">
+            </div>
+
+            <div class="settings-block">
+                <label>
+                    <input type="checkbox" id="notify_comments">
+                    <span data-text="Email me when someone comments on my photos">Email me when someone comments on my photos</span>
+                </label>
+            </div>
+
+            <button id="save-btn" class="primary" type="submit" disabled data-text="Save changes">Save changes</button>
+        </form>
+        <p id="msg" role="status"></p>
+    </main>
+
+    <footer><p>Camagru · 42 Málaga</p></footer>
+    <script src="/script/language.js"></script>
+    <script src="/script/request.js"></script>
+    <script src="script/profile.js"></script>
+</body>
+</html>

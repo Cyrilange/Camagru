@@ -1,34 +1,34 @@
 COMPOSE_FILE = docker-compose.yml
+COMPOSE = docker compose -f $(COMPOSE_FILE)
 
 all: up
 
-up:
-	@docker compose -f $(COMPOSE_FILE) up --build -d 
-	@echo ""
-	@echo "Camagru is up!"
-	@echo "Local: http://localhost"
-	@echo ""
+backend/.env:
+	@umask 077; { \
+		printf '%s\n' DB_HOST=db DB_PORT=3306 DB_USER=camagru DB_NAME=camagru MARIADB_DATABASE=camagru MARIADB_USER=camagru; \
+		password=$$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n'); \
+		printf 'DB_PASSWORD=%s\nMARIADB_PASSWORD=%s\n' "$$password" "$$password"; \
+		printf 'MARIADB_ROOT_PASSWORD=%s\n' "$$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"; \
+	} > $@
+
+up: backend/.env
+	@$(COMPOSE) up --build --wait
 
 down:
-	@docker compose -f $(COMPOSE_FILE) down
+	@$(COMPOSE) down
 
 logs:
-	@docker compose -f $(COMPOSE_FILE) logs -f
+	@$(COMPOSE) logs -f
 
 ps:
-	@docker compose -f $(COMPOSE_FILE) ps
+	@$(COMPOSE) ps
 
-clean:
-	@docker compose -f $(COMPOSE_FILE) down -v --remove-orphans
-	@docker system prune -f
+clean: down
 
-fclean: clean
-	@docker volume rm $$(docker volume ls -q) 2>/dev/null || true
-	@docker rmi -f $$(docker images -qa) 2>/dev/null || true
+fclean:
+	@$(COMPOSE) down -v --remove-orphans
 
-re: fclean all
+re: clean
+	@$(MAKE) all
 
-seed:
-	docker compose -f $(COMPOSE_FILE) exec backend node scripts/seed.js
-
-.PHONY: all up down logs ps clean fclean re seed
+.PHONY: all up down logs ps clean fclean re

@@ -1,25 +1,25 @@
-document.getElementById('register-form')?.addEventListener('submit', async (e) => {
+document.getElementById('register-form').addEventListener('submit', withRequests(function* (e) {
   e.preventDefault();
 
-  const form = new FormData(e.target);
-  const data = {
-    username: form.get('username'),
-    email: form.get('email'),
-    password: form.get('password')
+  var form = e.target.elements;
+  var data = {
+    username: form.username.value,
+    email: form.email.value,
+    password: form.password.value
   };
 
-  const res = await fetch('/api/auth/register', {
+  var res = yield request('/api/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
   });
 
-  const goodDiv = document.getElementById('good-message');
-  const errorDiv = document.getElementById('error-message');
+  var goodDiv = document.getElementById('good-message');
+  var errorDiv = document.getElementById('error-message');
 
   if (res.ok) {
     if (goodDiv) {
-      goodDiv.textContent = 'Account created! Check your email to verify your account.';
+      goodDiv.textContent = tr('If registration is available, check your email to activate the account.');
     }
     if (errorDiv) {
       errorDiv.textContent = '';
@@ -27,13 +27,14 @@ document.getElementById('register-form')?.addEventListener('submit', async (e) =
     return;
   }
 
-  let message = 'Error during registration. Please verify your information.';
+  var message = tr('Error during registration. Please verify your information.');
   try {
-    const err = await res.json();
-    if (err?.error) message = err.error;
-  } catch {}
+    var err = yield res.json();
+    if (err && err.error) message = tr(err.error);
+  } catch (error) {}
 
+  if (goodDiv) goodDiv.textContent = '';
   if (errorDiv) {
     errorDiv.textContent = message;
   }
-});
+}));

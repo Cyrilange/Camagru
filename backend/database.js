@@ -1,5 +1,7 @@
 const mysql = require('mysql2')
 
+// One pool serves all routes. Placeholders in execute() keep SQL and user input separate.
+// PHP: new PDO() or mysqli_connect(), then PDO::prepare() and PDOStatement::execute().
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
     user: process.env.DB_USER,

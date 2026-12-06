@@ -3,35 +3,52 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="style/login.css">
-	<title>Login</title>
+	<link rel="stylesheet" href="/style/settings.css">
+    <link rel="stylesheet" href="style/login.css">
+	<title data-text="Login">Login</title>
 </head>
 <body>
+    <header><a class="wordmark" href="/">Camagru<span>.</span></a><label class="language-control">
+                <span class="visually-hidden" data-text="Language">Language</span>
+                <select id="language-picker">
+                    <option value="fr" lang="fr">Français</option>
+                    <option value="en" lang="en">English</option>
+                    <option value="es" lang="es">Español</option>
+                </select>
+            </label>
+        <button id="account-logout" type="button" class="quiet" data-text="Log out" hidden>Log out</button>
+    </header>
+    <main>
 	<div id="return">
-  <a href="/wall.html"></a>
+  <a href="/wall.html" aria-label="Back to gallery" data-label="Back to gallery" data-text="← Back">← Back</a>
 </div>
 
 	<form id="login-form">
-		<input type="text" name="email" placeholder="email" required>
-		<input type="password" name="password" placeholder="password" required>
+        <h1 data-text="Log in">Log in</h1>
+		<input type="text" name="username" aria-label="Username" data-label="Username" maxlength="255" placeholder="Username or email" data-placeholder="Username or email" autocomplete="username" required>
+		<input type="password" name="password" aria-label="Password" data-label="Password" maxlength="30" autocomplete="current-password" placeholder="password" data-placeholder="Password" required>
 	  
-		<button type="submit">Login</button>
+		<button type="submit" data-text="Login">Login</button>
 	  </form>
 	  
 	  <p>
-		Not registered?
-		<a href="/register.html">Create an account</a>
+		<span data-text="Not registered?">Not registered?</span>
+		<a href="/register.html" data-text="Create an account">Create an account</a>
 	  </p>
-	  <div id="login-error" style="margin-top:10px; color:#ff4d4d;"></div>
+	  <div id="login-error" style="margin-top:10px; color:#912d32;"></div>
 
 	  <form id="forgot-form">
-		<input type="email" name="email" placeholder="Your email" required>
-		<p>You forgot your password ?</p>
-		<button type="submit">Send reset link</button>
+		<input type="email" name="email" aria-label="Email" data-label="Email" maxlength="255" placeholder="Your email" data-placeholder="Your email" required>
+		<p data-text="Forgot your password?">Forgot your password?</p>
+		<button type="submit" data-text="Send reset link">Send reset link</button>
 	  </form>
 	  
 	  <p id="msg"></p>
-	  <script src="script/login.js"></script>
+	  </main>
+    <footer><p>Camagru · 42 Málaga</p></footer>
+    <script src="/script/language.js"></script>
+    <script src="/script/request.js"></script>
+    <script src="script/login.js"></script>
 	
 </body>
 </html>

@@ -1,21 +1,21 @@
 function showError(message) {
-  const box = document.getElementById('login-error');
+  var box = document.getElementById('login-error');
   if (!box) return;
   box.textContent = message;
 }
 
 function showRegisterPrompt() {
-  const box = document.getElementById('login-error');
+  var box = document.getElementById('login-error');
   if (!box) return;
 
   box.innerHTML = `
-    Invalid credentials.<br>
+    ${tr('Invalid credentials.')}<br>
     <button id="go-register" style="margin-top:10px;">
-      Do you want to register?
+      ${tr('Do you want to register?')}
     </button>
   `;
 
-  const goRegister = document.getElementById('go-register');
+  var goRegister = document.getElementById('go-register');
   if (goRegister) {
     goRegister.addEventListener('click', () => {
       window.location.href = '/register.html';
@@ -23,58 +23,53 @@ function showRegisterPrompt() {
   }
 }
 
-document.getElementById('login-form')?.addEventListener('submit', async (e) => {
+document.getElementById('login-form').addEventListener('submit', withRequests(function* (e) {
   e.preventDefault();
 
-  const form = new FormData(e.target);
-  const data = {
-    email: form.get('email'),
-    password: form.get('password')
+  var form = e.target.elements;
+  var data = {
+    username: form.username.value.trim(),
+    password: form.password.value
   };
 
-  const res = await fetch('/api/auth/login', {
+  var res = yield request('/api/auth/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-Camagru-Form': '1' },
     credentials: 'include',
     body: JSON.stringify(data)
   });
 
-  if (res.ok) {
+  var result = yield res.json().catch(function () { return {}; });
+  if (res.ok && result.success) {
     window.location.href = '/wall.html';
     return;
   }
 
-  let errorMessage = 'Unable to login.';
-  try {
-    const err = await res.json();
-    if (err?.error) errorMessage = err.error;
-  } catch {}
+  if (result.status === 401 || res.status === 401) showRegisterPrompt();
+  else showError(tr(result.error) || tr('Unable to login.'));
+}));
 
-  showError(errorMessage);
-  showRegisterPrompt();
-});
-
-document.getElementById('forgot-form')?.addEventListener('submit', async (e) => {
+document.getElementById('forgot-form').addEventListener('submit', withRequests(function* (e) {
   e.preventDefault();
 
-  const form = new FormData(e.target);
-  const res = await fetch('/api/auth/forgot-password', {
+  var form = e.target.elements;
+  var res = yield request('/api/auth/forgot-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: form.get('email') })
+    body: JSON.stringify({ email: form.email.value })
   });
 
-  const msg = document.getElementById('msg');
+  var msg = document.getElementById('msg');
   if (!msg) return;
 
   if (res.ok) {
-    msg.textContent = 'Reset link sent to your email.';
+    msg.textContent = tr('Reset link sent to your email.');
   } else {
     try {
-      const err = await res.json();
-      msg.textContent = err?.error || 'Email not found.';
-    } catch {
-      msg.textContent = 'Email not found.';
+      var err = yield res.json();
+      msg.textContent = err && tr(err.error) || tr('Email not found.');
+    } catch (error) {
+      msg.textContent = tr('Email not found.');
     }
   }
-});
+}));

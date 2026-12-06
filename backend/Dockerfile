@@ -1,11 +1,9 @@
-FROM node:20-alpine
-
-RUN apk add --no-cache python3 make g++
+FROM node:24-alpine3.22
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci --omit=dev
 
 COPY . .
 

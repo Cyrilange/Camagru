@@ -2,5 +2,7 @@
 cert.pem
 key.pem
 node_modules
-backend/uploads
-backend/.env
+backend/uploads/*
+!backend/uploads/overlays/
+backend/uploads/overlays/*
+!backend/uploads/overlays/*.png

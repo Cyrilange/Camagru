@@ -1,90 +1,66 @@
-const fs = require('fs')
-const path = require('path')
-const crypto = require('crypto')
 const busboy = require('busboy')
 
-function uploadSingle(fieldName, options = {}) {
-    const maxSize = options.limits?.fileSize || 5 * 1024 * 1024
-    const allowedMimeTypes = options.allowedMimeTypes || []
-
+// Buffer one bounded file in memory. The raw upload never enters the public uploads directory.
+// PHP: $_FILES and $_POST, with UPLOAD_ERR_*, upload_max_filesize and post_max_size.
+function uploadSingle(fieldName, maxSize) {
+    // PHP: is_uploaded_file() and file_get_contents() to read a validated upload.
     return function upload(req, res, next) {
-        const contentType = req.headers['content-type'] || ''
-        if (!contentType.includes('multipart/form-data')) {
-            return next()
-        }
+        if (!(req.headers['content-type'] || '').startsWith('multipart/form-data'))
+            return res.json({ error: 'Expected a multipart image upload' }, 415)
 
-        req.body = req.body || {}
-
-        const bb = busboy({
-            headers: req.headers,
-            limits: {
-                fileSize: maxSize
-            }
-        })
-
-        const fields = {}
-        let fileBuffer = null
-        let fileInfo = null
-
-        bb.on('field', (name, value) => {
-            fields[name] = value
-        })
-
-        bb.on('file', (name, file, info) => {
-            if (name !== fieldName) {
-                file.resume()
+        return new Promise((resolve) => {
+            let parser
+            try {
+                parser = busboy({
+                    headers: req.headers,
+                    limits: { fileSize: maxSize, files: 1, fields: 2, fieldSize: 1024, parts: 4 }
+                })
+            } catch {
+                resolve(res.json({ error: 'Invalid multipart upload' }, 400))
                 return
             }
 
-            fileInfo = info
+            const fields = Object.create(null)
             const chunks = []
+            let status = 0
 
-            file.on('data', chunk => chunks.push(chunk))
-            file.on('end', () => {
-                fileBuffer = Buffer.concat(chunks)
+            parser.on('field', (name, value, info) => {
+                if (info.valueTruncated) status = 400
+                fields[name] = value
             })
-        })
-
-        bb.on('finish', () => {
-            req.body = { ...req.body, ...fields }
-
-            if (fileInfo && fileBuffer) {
-                const mime = fileInfo.mimeType || ''
-                const filename = fileInfo.filename || ''
-
-                if (allowedMimeTypes.length && !allowedMimeTypes.includes(mime)) {
-                    return res.json({ error: 'Invalid file type' }, 415)
+            parser.on('file', (name, file) => {
+                file.on('error', () => { status = 400 })
+                if (name !== fieldName) {
+                    status = 400
+                    file.resume()
+                    return
                 }
-
-                const ext = path.extname(filename) || ''
-                const tempPath = path.join(
-                    __dirname,
-                    'uploads',
-                    `${Date.now()}_${crypto.randomBytes(8).toString('hex')}${ext}`
-                )
-
-                fs.writeFileSync(tempPath, fileBuffer)
-                req.file = {
-                    fieldname: fieldName,
-                    originalname: filename,
-                    filename: path.basename(tempPath),
-                    path: tempPath,
-                    mimetype: mime || 'application/octet-stream',
-                    size: fileBuffer.length
+                file.on('limit', () => { status = 413 })
+                file.on('data', chunk => chunks.push(chunk))
+            })
+            for (const event of ['filesLimit', 'fieldsLimit', 'partsLimit']) {
+                parser.on(event, () => { status = 400 })
+            }
+            parser.on('error', () => {
+                resolve(res.json({ error: 'Invalid multipart upload' }, 400))
+            })
+            // Busboy can truncate oversized input, so check the limit events before using the buffer.
+            parser.on('close', () => {
+                if (res.writableEnded) return
+                if (status) {
+                    resolve(res.json({ error: status === 413 ? 'Image is too large' : 'Invalid upload fields' }, status))
+                    return
                 }
-            }
-
-            return next()
+                req.body = fields
+                req.file = Buffer.concat(chunks)
+                resolve(next())
+            })
+            req.once('aborted', () => {
+                parser.destroy()
+                resolve()
+            })
+            req.pipe(parser)
         })
-
-        bb.on('error', (err) => {
-            if (err && err.message.includes('file size')) {
-                return res.json({ error: 'File too large' }, 413)
-            }
-            return res.json({ error: err.message }, 400)
-        })
-
-        req.pipe(bb)
     }
 }
 

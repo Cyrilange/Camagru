@@ -1,24 +1,24 @@
 function getToken() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("token");
+  var match = window.location.search.match(/[?&]token=([a-f0-9]{64})(?:&|$)/);
+  return match && match[1];
 }
 
-document.getElementById("reset-form").addEventListener("submit", async (e) => {
+document.getElementById("reset-form").addEventListener("submit", withRequests(function* (e) {
   e.preventDefault();
 
-  const password = e.target.password.value;
-  const confirm = e.target.confirm.value;
-  const token = getToken();
+  var password = e.target.password.value;
+  var confirm = e.target.elements.confirm.value;
+  var token = getToken();
 
-  const msg = document.getElementById("msg");
+  var msg = document.getElementById("msg");
 
   if (password !== confirm) {
     msg.style.color = "red";
-    msg.textContent = "Passwords do not match";
+    msg.textContent = tr("Passwords do not match");
     return;
   }
 
-  const res = await fetch("/api/auth/reset-password", {
+  var res = yield request("/api/auth/reset-password", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -26,14 +26,14 @@ document.getElementById("reset-form").addEventListener("submit", async (e) => {
     body: JSON.stringify({ token, password })
   });
 
-  const data = await res.json();
+  var data = yield res.json();
 
   if (res.ok) {
     msg.style.color = "lightgreen";
-    msg.textContent = "Password updated";
+    msg.textContent = tr("Password updated");
     setTimeout(() => window.location.href = "/login.html", 1500);
   } else {
     msg.style.color = "red";
-    msg.textContent = data.error || "Error";
+    msg.textContent = tr(data.error) || tr("Error");
   }
-});
+}));
