@@ -1,20 +1,25 @@
+version: "2.4"
+
 services:
   backend:
     build: ./backend
     env_file:
       - ./backend/.env
     environment:
-      # The application connects with its database user only.
       MARIADB_ROOT_PASSWORD: ""
-      APP_URL: ${APP_URL:-http://localhost}
+      APP_URL: ${APP_URL:-http://localhost:8080}
     expose:
       - "3000"
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/gallery?limit=5').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/gallery?limit=5').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
       interval: 3s
       timeout: 5s
-      retries: 12
-      start_period: 10s
+      retries: 20
+      start_period: 30s
     restart: unless-stopped
     volumes:
       - ./backend/uploads:/app/uploads
@@ -23,10 +28,12 @@ services:
         condition: service_started
       db:
         condition: service_healthy
+
   mail:
     image: axllent/mailpit:v1.27
     ports:
       - "127.0.0.1:${MAIL_PORT:-8025}:8025"
+
   db:
     image: mariadb:11.4
     command: ["--innodb-use-native-aio=0"]
@@ -37,21 +44,32 @@ services:
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      test:
+        - CMD
+        - healthcheck.sh
+        - --connect
+        - --innodb_initialized
       interval: 2s
       timeout: 5s
       retries: 30
       start_period: 30s
+
   nginx:
     image: nginx:1.28-alpine
     entrypoint: ["nginx", "-g", "daemon off;"]
     ports:
-      - "${WEB_PORT:-80}:80"
+      - "${WEB_PORT:-8080}:80"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/healthz
       interval: 3s
       timeout: 5s
-      retries: 10
+      retries: 20
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./frontend:/var/www/frontend:ro
@@ -59,7 +77,7 @@ services:
     depends_on:
       backend:
         condition: service_healthy
-        restart: true
     restart: unless-stopped
+
 volumes:
   db_data:
