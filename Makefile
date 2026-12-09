@@ -1,7 +1,26 @@
 COMPOSE_FILE = docker-compose.yml
-COMPOSE = docker compose -f $(COMPOSE_FILE)
+
+COMPOSE := $(shell \
+	if docker compose version >/dev/null 2>&1; then \
+		echo "docker compose"; \
+	elif docker-compose version >/dev/null 2>&1; then \
+		echo "docker-compose"; \
+	fi)
+
+.DEFAULT_GOAL := all
 
 all: up
+
+check:
+	@command -v docker >/dev/null 2>&1 || { \
+		echo "Error: Docker is not installed."; exit 1; \
+	}
+	@docker info >/dev/null 2>&1 || { \
+		echo "Error: Docker daemon is unavailable or permission denied."; exit 1; \
+	}
+	@test -n "$(COMPOSE)" || { \
+		echo "Error: Docker Compose is not installed."; exit 1; \
+	}
 
 backend/.env:
 	@umask 077; { \
@@ -11,24 +30,30 @@ backend/.env:
 		printf 'MARIADB_ROOT_PASSWORD=%s\n' "$$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"; \
 	} > $@
 
-up: backend/.env
-	@$(COMPOSE) up --build --wait
+up: check backend/.env
+	@if $(COMPOSE) up --help | grep -q -- '--wait'; then \
+		$(COMPOSE) -f $(COMPOSE_FILE) up --build --wait; \
+	else \
+		$(COMPOSE) -f $(COMPOSE_FILE) up --build -d; \
+	fi
+	@echo "Camagru: http://localhost:$${WEB_PORT:-8080}"
+	@echo "Mailpit: http://localhost:$${MAIL_PORT:-8025}"
 
-down:
-	@$(COMPOSE) down
+down: check
+	@$(COMPOSE) -f $(COMPOSE_FILE) down
 
-logs:
-	@$(COMPOSE) logs -f
+logs: check
+	@$(COMPOSE) -f $(COMPOSE_FILE) logs -f
 
-ps:
-	@$(COMPOSE) ps
+ps: check
+	@$(COMPOSE) -f $(COMPOSE_FILE) ps
 
 clean: down
 
-fclean:
-	@$(COMPOSE) down -v --remove-orphans
+fclean: check
+	@$(COMPOSE) -f $(COMPOSE_FILE) down -v --remove-orphans
 
 re: clean
 	@$(MAKE) all
 
-.PHONY: all up down logs ps clean fclean re
+.PHONY: all check up down logs ps clean fclean re
