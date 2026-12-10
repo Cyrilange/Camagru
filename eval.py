@@ -180,6 +180,12 @@ def check_features(base, mailbox, compose, directory, env):
     owner.request('/api/auth/login', first)
     passed('Authentication, email recovery and previous session revocation.')
 
+    for path in ('/editor.html', '/profile.html'):
+        with owner.client.open(base + path, timeout=15) as page:
+            check(page.status == 200 and page.headers.get('Cache-Control') == 'no-store',
+                  f'{path} must request that browsers discard the authenticated page.')
+            check(page.headers.get('X-Content-Type-Options') == 'nosniff', f'{path} lost its content-type protection.')
+
     layers = owner.request('/api/editor/overlays')['overlays']
     check(len(layers) >= 2, 'The composition check needs at least two stickers.')
     publish(owner, [], camera=True, status=400)
@@ -226,6 +232,8 @@ def check_features(base, mailbox, compose, directory, env):
           'A notification was delivered after notifications were disabled.')
     owner.request('/api/auth/logout', {})
     check(owner.request('/api/auth/status')['user'] is None, 'The session remained active after logout.')
+    for path in ('/editor.html', '/profile.html'):
+        check(owner.request(path, status=302) == '/login.html', f'{path} did not redirect after logout.')
     owner.request('/api/auth/login', dict(username=updated['username'], password=first['password']), status=401)
     owner.request('/api/auth/login', updated)
     passed('Profile changes, disabled notifications, logout and sign-in with updated credentials.')
@@ -251,7 +259,7 @@ def manual_checks(base, mailbox, account, directory):
     # This file lives only inside the private temporary evaluation directory.
     account_file = directory / 'manual' / '.env'
     account_file.parent.mkdir()
-    with account_file.open('x', opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
+    with open(account_file, 'x', opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
         for key in ('username', 'password', 'email'):
             out.write(f'{key.upper()}={account[key]}\n')
     print(f'\nWebsite {base}, Mailpit {mailbox}\nDemo account credentials are in {account_file}')
@@ -314,6 +322,13 @@ def main():
     started = False
     try:
         copy_submission(directory)
+        password = secrets.token_hex(24)
+        backend_env = directory / 'backend' / '.env'
+        with open(backend_env, 'x', opener=lambda path, flags: os.open(path, flags, 0o600)) as out:
+            out.write('DB_HOST=db\nDB_PORT=3306\nDB_USER=camagru\nDB_NAME=camagru\n'
+                      'MARIADB_DATABASE=camagru\nMARIADB_USER=camagru\n'
+                      f'DB_PASSWORD={password}\nMARIADB_PASSWORD={password}\n'
+                      f'MARIADB_ROOT_PASSWORD={secrets.token_hex(24)}\n')
         web_port, mail_port = two_ports()
         base = f'http://127.0.0.1:{web_port}'
         mailbox = f'http://127.0.0.1:{mail_port}'

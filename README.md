@@ -4,6 +4,20 @@ Camagru is a photo-editing web application for the 42 Camagru subject (v4.1). Ca
 
 ## Run locally
 
+Create `backend/.env` with the following settings. Fill `DB_PASSWORD` and `MARIADB_PASSWORD` with the same strong password, and use a different strong password for `MARIADB_ROOT_PASSWORD`. You can generate each password with `openssl rand -hex 24`. Run `chmod 600 backend/.env` to restrict access to the file.
+
+```dotenv
+DB_HOST=db
+DB_PORT=3306
+DB_USER=camagru
+DB_NAME=camagru
+DB_PASSWORD=
+MARIADB_USER=camagru
+MARIADB_DATABASE=camagru
+MARIADB_PASSWORD=
+MARIADB_ROOT_PASSWORD=
+```
+
 Run `make check` from the repository root to verify Docker and Compose are available to your user account. Then start Camagru with `make`. Both commands run without `sudo`. Make accepts both `docker compose` and standalone `docker-compose`. With versions that lack `--wait`, use `make ps` to follow startup.
 
 ```sh
@@ -15,7 +29,7 @@ Open the URLs printed by `make`. Nginx listens on port 8080 inside the container
 - **Camagru** · [http://localhost:8080](http://localhost:8080)
 - **Mailpit inbox** · [http://localhost:8025](http://localhost:8025)
 
-On the first run, Make creates the ignored `backend/.env` file with randomly generated MariaDB passwords. Docker Compose builds the backend and initializes MariaDB before serving the site. This can take several minutes on a slow disk. Mailpit captures verification links, password reset links and comment notifications locally. No external email account is required. You can register with an address such as `alice@example.test` and open its confirmation email in Mailpit.
+On the first run, Docker Compose builds the backend and initializes MariaDB before serving the site. This can take several minutes on a slow disk. Mailpit captures verification links, password reset links and comment notifications locally. No external email account is required. You can register with an address such as `alice@example.test` and open its confirmation email in Mailpit.
 
 ### Troubleshooting on a school workstation
 

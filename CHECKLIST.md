@@ -2,11 +2,24 @@
 
 This checklist follows chapters IV–VII of the Camagru v4.1 subject supplied with the project. The subject PDF is available in the repository history.
 
+## December 2026 compliance review
+
+| Check | Result |
+| --- | --- |
+| Current working copy | Restored the tracked authentication middleware. The isolated evaluation build used the restored file and passed the account and authorization checks. |
+| Clean checkout of `efda749` | `make` brought all four services up with a fresh database. `./eval.sh` passed registration and confirmation, password recovery, account updates, notifications, public gallery pagination and ordering, authenticated interactions, PNG composition, and deletion by the owner. The Node and Nginx logs were empty during this run. |
+| Manual environment setup | Verified that `make` stops with a clear error when only a root `.env` is present. The updated evaluation runner supplied a temporary `backend/.env` and passed the full automated suite using the new Makefile. |
+| Browser checks | Chromium 159 displayed all six pages at 320 and 390 CSS pixels without horizontal overflow. A simulated webcam capture published a new thumbnail after an overlay was selected. One-click logout revoked the session. The Firefox 41 and Chrome 46 results below are from earlier checks. |
+| Cached editor after logout | Nginx sends `Cache-Control: no-store` on the editor and profile pages. Automated checks verified the header and the redirect for both pages. After logout, Chromium redirected a direct editor visit to login with browser caching enabled. The browser console was empty. |
+| Docker console | Current Compose warns that the `version` field is obsolete. MariaDB reports a host cgroup memory-pressure warning at startup. |
+| Credentials and Git history | Both `.env` files are ignored. The existing local `backend/.env` has mode `0644`. The evaluation runner uses mode `0600` for its temporary backend configuration. Neither historical test password matched any of the six local accounts. The cleaned branch excludes all historical versions of `test.http`. Earlier copies may persist in other clones, forks, or caches. |
+| Evaluation scope | This review used the subject PDF and the repository's evaluation script. The official peer evaluation sheet was unavailable. The school submission target was not independently verified. |
+
 ## Preflight and startup
 
 | Evaluation item | Result |
 | --- | --- |
-| Local configuration and credentials | Both `.env` locations are ignored by Git. `make` creates the backend database credentials with a restricted file mode. Docker excludes the file from its build context. The tracked HTTP examples contain read-only requests without credentials. |
+| Local configuration and credentials | `make` requires an existing `backend/.env` and prints its expected location if the file is absent. Both `.env` locations are ignored by Git. Docker excludes the backend file from its build context. See the compliance review for the Git history and the mode of the existing local file. |
 | Server libraries and PHP equivalence | The backend uses native Node HTTP and four direct dependencies with PHP equivalents listed below. Docker installs dependencies from the lockfile. Installed packages and generated photos are excluded from the submission. |
 | One-command container startup | `make` started a clean copy with a new MariaDB volume and new local credentials. Nginx, Node, MariaDB and Mailpit reached healthy status. The evaluator supplies no external SMTP account. |
 | School workstation startup | Tested the current Compose plugin and standalone Compose 1.29.2. `make check` reports Docker connection errors from the active context. Nginx listens on port 8080 inside the container. `make` prints the configured application URL and published Mailpit port, which default to ports 8080 and 8025. MariaDB has a five-minute health-check grace period for first startup on a slow disk. |
@@ -28,16 +41,15 @@ This checklist follows chapters IV–VII of the Camagru v4.1 subject supplied wi
 | HTML, CSS, native JavaScript and mobile | Verified the editor and public gallery at 320 and 390 CSS pixels in Chromium and Firefox. The layouts stayed within the viewport. |
 | Browser compatibility | End-to-end workflows passed Chromium 159 and Firefox 159. Firefox 41.0 and Chromium 46.0.2487.0 passed a compatibility smoke test for sign-in, gallery and pagination, likes, comments, simulated webcam capture, preferences and logout. The Chromium 46 test also exercised photo import. The legacy Chromium executable produced host diagnostics when run with software rendering on this machine. |
 
-The locked production dependencies reported zero vulnerabilities in the npm audit performed during this review.
+The earlier npm audit reported zero vulnerabilities in the locked production dependencies.
 
-## Follow-up verification against the peer evaluation sheet
+## Earlier evaluation checks
 
 - Built an isolated Compose deployment from the working copies of tracked files. Confirmed all four services were healthy and the backend did not receive the database administrator password.
 - Replayed registration, activation, sign-in, recovery, publishing, social interactions, notification preferences, profile changes and deletion with two accounts in current Chromium and Firefox. Compared public responses for new and duplicate registration attempts.
 - Checked guest and non-owner permissions with independent sessions. Verified PNG filter output on a known RGBA input, including preservation of alpha across all six modes.
 - Checked the mobile navigation for intersecting controls at nine widths in French, English and Spanish. The editor places personal thumbnails beside the workspace on desktop and below it on mobile.
 - Replayed sign-in, liking, pagination, webcam capture, thumbnail display, preference saving and logout in Firefox 41 and Chromium 46. These were targeted compatibility tests.
-- See [the French correction report](corrige.md) for individual results, limitations and the Git submission check.
 
 ## PHP equivalents for backend operations
 

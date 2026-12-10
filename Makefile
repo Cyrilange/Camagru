@@ -23,15 +23,13 @@ check:
 		echo "Error: Docker Compose is not installed."; exit 1; \
 	}
 
-backend/.env:
-	@umask 077; { \
-		printf '%s\n' DB_HOST=db DB_PORT=3306 DB_USER=camagru DB_NAME=camagru MARIADB_DATABASE=camagru MARIADB_USER=camagru; \
-		password=$$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n'); \
-		printf 'DB_PASSWORD=%s\nMARIADB_PASSWORD=%s\n' "$$password" "$$password"; \
-		printf 'MARIADB_ROOT_PASSWORD=%s\n' "$$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"; \
-	} > $@
+check-env:
+	@test -f backend/.env || { \
+		printf '%s\n' 'Error: .env is not here. It needs to be placed inside the backend directory (backend/.env).' >&2; \
+		exit 1; \
+	}
 
-up: check backend/.env
+up: check-env check
 	@if $(COMPOSE) up --help | grep -q -- '--wait'; then \
 		$(COMPOSE) -f $(COMPOSE_FILE) up --build --wait; \
 	else \
@@ -58,4 +56,4 @@ fclean: check
 re: clean
 	@$(MAKE) all
 
-.PHONY: all check up down logs ps clean fclean re
+.PHONY: all check check-env up down logs ps clean fclean re
