@@ -4,18 +4,28 @@ Camagru is a photo-editing web application for the 42 Camagru subject (v4.1). Ca
 
 ## Run locally
 
-Install GNU Make and Docker with the Compose plugin, then run this command from the repository root.
+Run `make check` from the repository root to verify Docker and Compose are available to your user account. Then start Camagru with `make`. Both commands run without `sudo`. Make accepts both `docker compose` and standalone `docker-compose`. With versions that lack `--wait`, use `make ps` to follow startup.
 
 ```sh
 make
 ```
 
-- **Camagru** · [http://localhost](http://localhost)
+Open the URLs printed by `make`. Nginx listens on port 8080 inside the container. The published ports default to 8080 for Camagru and 8025 for Mailpit.
+
+- **Camagru** · [http://localhost:8080](http://localhost:8080)
 - **Mailpit inbox** · [http://localhost:8025](http://localhost:8025)
 
-On the first run, Make creates the ignored `backend/.env` file with randomly generated MariaDB passwords. Docker Compose builds the backend and starts Nginx, MariaDB and Mailpit. Mailpit captures verification links, password reset links and comment notifications locally. No external email account is required. You can register with an address such as `alice@example.test` and open its confirmation email in Mailpit.
+On the first run, Make creates the ignored `backend/.env` file with randomly generated MariaDB passwords. Docker Compose builds the backend and initializes MariaDB before serving the site. This can take several minutes on a slow disk. Mailpit captures verification links, password reset links and comment notifications locally. No external email account is required. You can register with an address such as `alice@example.test` and open its confirmation email in Mailpit.
 
-If port 80 is in use, set `WEB_PORT=8080` and `APP_URL=http://localhost:8080` in a local `.env` at the repository root, run `make`, and open [http://localhost:8080](http://localhost:8080). Set `MAIL_PORT` in the same file to change the Mailpit port. `make logs` shows container logs. `make down` stops the services and keeps the database and photos.
+### Troubleshooting on a school workstation
+
+- If `make check` reports a Docker connection or permission error, read the Docker error it prints. If your Docker client supports contexts, use `docker context ls` to check the selected context. Ask the school which workstation or Docker context to use if your account has no Docker access.
+- If a port is already in use, choose a free port above 1024. Set the ports and matching application URL in the root `.env` or pass them on the command line as shown below. `APP_URL` is the address used for email links and requests that change data.
+- If `make` completes and the site is unavailable at the printed URL, run `make ps` and `make logs` to check the container status and logs. Press Ctrl+C to exit the log view. `make down` stops the services and keeps the database and photos.
+
+```sh
+WEB_PORT=8081 MAIL_PORT=8026 APP_URL=http://localhost:8081 make
+```
 
 ## Mandatory features
 
@@ -41,7 +51,7 @@ Facebook and WhatsApp receive an image link. Recipients need a reachable URL, so
 
 ## Evaluation walkthrough
 
-Run `./eval.sh` with Python 3, Git, Make, Docker and its Compose plugin installed. The runner tests the tracked working files in a temporary Compose project with its own ports, accounts, inbox and database. Run `./eval.sh --manual` to keep that instance open for browser and webcam checks after the automatic checks. Both modes clean up their temporary services and data on exit. See [the correction report](corrige.md) for the itemized results in French.
+Run `./eval.sh` with Python 3, Git, Make, Docker and either Compose command available. The runner tests the tracked working files in a temporary Compose project with its own ports, accounts, inbox and database. Run `./eval.sh --manual` to keep that instance open for browser and webcam checks after the automatic checks. Both modes clean up their temporary services and data on exit. See [the correction report](corrige.md) for the itemized results in French.
 
 1. Register two users, activate both accounts in Mailpit, and sign in with a username.
 2. Open **Studio**. Check that the webcam capture button activates when the preview is ready and at least one overlay is selected. Import a photo and publish it with zero, one and several overlays. Verify the results in the studio and public gallery.
@@ -52,4 +62,4 @@ Run `./eval.sh` with Python 3, Git, Make, Docker and its Compose plugin installe
 
 The mobile layout and editing flow passed Chromium and WebKit tests with iPhone-sized touch viewports at 320 and 390 CSS pixels. These tests used browser emulation. A physical iPhone test is still pending.
 
-On a physical iPhone, join the same network as the Docker machine. Set `APP_URL=http://HOST_LAN_IP` in the root `.env`, using the machine's LAN address. Run `make`, then open that address in Safari and open Mailpit on the Docker machine. If Safari restricts webcam access over plain HTTP, use the photo import to demonstrate editing and publishing.
+On a physical iPhone, join the same network as the Docker machine. Set `APP_URL=http://HOST_LAN_IP:8080` in the root `.env`, using the machine's LAN address and the configured web port. Run `make`, then open that address in Safari and open Mailpit on the Docker machine. If Safari restricts webcam access over plain HTTP, use the photo import to demonstrate editing and publishing.

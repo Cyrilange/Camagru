@@ -1,6 +1,6 @@
 # Camagru evaluation checklist
 
-This checklist follows chapters IV–VII of the Camagru v4.1 subject supplied with the project. The project workspace contains the subject PDF.
+This checklist follows chapters IV–VII of the Camagru v4.1 subject supplied with the project. The subject PDF is available in the repository history.
 
 ## Preflight and startup
 
@@ -9,6 +9,7 @@ This checklist follows chapters IV–VII of the Camagru v4.1 subject supplied wi
 | Local configuration and credentials | Both `.env` locations are ignored by Git. `make` creates the backend database credentials with a restricted file mode. Docker excludes the file from its build context. The tracked HTTP examples contain read-only requests without credentials. |
 | Server libraries and PHP equivalence | The backend uses native Node HTTP and four direct dependencies with PHP equivalents listed below. Docker installs dependencies from the lockfile. Installed packages and generated photos are excluded from the submission. |
 | One-command container startup | `make` started a clean copy with a new MariaDB volume and new local credentials. Nginx, Node, MariaDB and Mailpit reached healthy status. The evaluator supplies no external SMTP account. |
+| School workstation startup | Tested the current Compose plugin and standalone Compose 1.29.2. `make check` reports Docker connection errors from the active context. Nginx listens on port 8080 inside the container. `make` prints the configured application URL and published Mailpit port, which default to ports 8080 and 8025. MariaDB has a five-minute health-check grace period for first startup on a slow disk. |
 | Application logs | The successful test workflows produced no browser console errors, warnings or log messages. Node emitted no application output. Nginx emitted no warnings or errors during ordinary use. Repeated scripted login runs triggered the Nginx rate limit and its corresponding security diagnostic. The MariaDB image reported that the host cgroup memory-pressure file was read-only during container initialization. |
 
 ## Mandatory features

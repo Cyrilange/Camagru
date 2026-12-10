@@ -52,13 +52,14 @@ services:
       interval: 2s
       timeout: 5s
       retries: 30
-      start_period: 30s
+      # Creating the database on a slow disk can take several minutes.
+      start_period: 5m
 
   nginx:
     image: nginx:1.28-alpine
     entrypoint: ["nginx", "-g", "daemon off;"]
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_PORT:-8080}:8080"
     healthcheck:
       test:
         - CMD
@@ -66,7 +67,7 @@ services:
         - -q
         - -O
         - /dev/null
-        - http://127.0.0.1/healthz
+        - http://127.0.0.1:8080/healthz
       interval: 3s
       timeout: 5s
       retries: 20

@@ -15,8 +15,9 @@ check:
 	@command -v docker >/dev/null 2>&1 || { \
 		echo "Error: Docker is not installed."; exit 1; \
 	}
-	@docker info >/dev/null 2>&1 || { \
-		echo "Error: Docker daemon is unavailable or permission denied."; exit 1; \
+	@docker info --format '{{.ServerVersion}}' >/dev/null || { \
+		echo "Docker must be accessible from your user account. See the Docker error above." >&2; \
+		exit 1; \
 	}
 	@test -n "$(COMPOSE)" || { \
 		echo "Error: Docker Compose is not installed."; exit 1; \
@@ -36,8 +37,9 @@ up: check backend/.env
 	else \
 		$(COMPOSE) -f $(COMPOSE_FILE) up --build -d; \
 	fi
-	@echo "Camagru: http://localhost:$${WEB_PORT:-8080}"
-	@echo "Mailpit: http://localhost:$${MAIL_PORT:-8025}"
+	@app_url=$$($(COMPOSE) -f $(COMPOSE_FILE) exec -T backend printenv APP_URL) && \
+		mail_address=$$($(COMPOSE) -f $(COMPOSE_FILE) port mail 8025) && \
+		printf 'Camagru: %s\nMailpit: http://localhost:%s\n' "$$app_url" "$${mail_address##*:}"
 
 down: check
 	@$(COMPOSE) -f $(COMPOSE_FILE) down

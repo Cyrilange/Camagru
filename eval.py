@@ -273,6 +273,33 @@ def manual_checks(base, mailbox, account, directory):
     check(not failed, 'Manual checks still pending: ' + ', '.join(failed))
 
 
+def find_compose():
+    for command in (['docker', 'compose'], ['docker-compose']):
+        if shutil.which(command[0]) and subprocess.run(
+            command + ['version'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        ).returncode == 0:
+            return command
+    raise ValueError('Docker Compose was not found. Expected docker compose or docker-compose.')
+
+
+def check_application_logs(compose, directory, env):
+    containers = subprocess.check_output(
+        compose + ['ps', '-q', 'backend', 'nginx'], cwd=directory, env=env, text=True
+    ).split()
+    check(len(containers) == 2, 'Expected a backend container and an Nginx container.')
+    # Read the container logs directly to avoid status output from standalone Compose.
+    logs = b'\n'.join(
+        subprocess.check_output(['docker', 'logs', container], stderr=subprocess.STDOUT, env=env)
+        for container in containers
+    )
+    if logs.strip():
+        # Verification and reset links can appear in diagnostics. Redact their query strings.
+        diagnostic = re.sub(r'\?[^\s"]+', '?[redacted]', logs.decode(errors='replace'))
+        print(diagnostic, file=sys.stderr)
+        raise ValueError('The backend or Nginx emitted log output during the checks.')
+    passed('The backend and Nginx logs were empty throughout the checks.')
+
+
 def main():
     parser = argparse.ArgumentParser(description='Evaluate Camagru in an isolated temporary Docker Compose project.')
     parser.add_argument('--manual', action='store_true', help='keep the site running for interactive browser checks')
@@ -280,9 +307,10 @@ def main():
     check(not args.manual or sys.stdin.isatty(), 'The --manual option requires an interactive terminal.')
     for tool in ('git', 'make', 'docker'):
         check(shutil.which(tool), f'Required tool not found: {tool}')
+    compose = find_compose()
     project = 'camagru-eval-' + secrets.token_hex(6)
     directory = Path(tempfile.mkdtemp(prefix=project + '-'))
-    compose = ['docker', 'compose', '-p', project, '-f', str(directory / 'docker-compose.yml')]
+    compose += ['-p', project, '-f', str(directory / 'docker-compose.yml')]
     started = False
     try:
         copy_submission(directory)
@@ -303,13 +331,7 @@ def main():
             manual_checks(base, mailbox, account, directory)
         else:
             print('[MANUAL] Run ./eval.sh --manual for UI, webcam, HTML rendering, compatibility, mobile and console checks.')
-        logs = subprocess.check_output(compose + ['logs', '--no-color', 'backend', 'nginx'], cwd=directory, env=env)
-        if logs.strip():
-            # Verification and reset links can appear in diagnostics. Redact their query strings.
-            diagnostic = re.sub(r'\?[^\s"]+', '?[redacted]', logs.decode(errors='replace'))
-            print(diagnostic, file=sys.stderr)
-            raise ValueError('The backend or Nginx emitted log output during the checks.')
-        passed('The backend and Nginx logs were empty throughout the checks.')
+        check_application_logs(compose, directory, env)
         if args.manual:
             print('[BONUS] Once all mandatory checks pass, demonstrate asynchronous requests,')
             print('        live preview and sharing. The evaluator assigns a score from 0 to 5.')
